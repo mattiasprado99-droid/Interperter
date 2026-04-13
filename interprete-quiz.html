@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Intérprete Quiz">
+<meta name="theme-color" content="#0f1117">
+<meta name="description" content="Practica vocabulario médico para tu examen de intérprete">
+<link rel="manifest" href="manifest.json">
+<title>Intérprete Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--sur:#1a1d27;--card:#1e2130;--bdr:#2a2d3e;--ac:#6c63ff;--acl:#8b85ff;--acg:rgba(108,99,255,0.15);--gold:#f5c518;--teal:#14b8a6;--tealg:rgba(20,184,166,0.15);--grn:#22c55e;--red:#ef4444;--tx:#e8eaf0;--mu:#6b7280;--sf:#c9cdd8;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.tb{position:sticky;top:0;z-index:20;background:rgba(15,17,23,0.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--bdr);padding:13px 20px;display:flex;align-items:center;gap:10px;}
+.tb-ic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--acl));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.tb-ti{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:.04em;}
+.tb-bk{margin-left:auto;font-size:12px;color:var(--mu);background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;font-family:'DM Sans',sans-serif;}
+.sc{max-width:600px;width:100%;margin:0 auto;padding:32px 20px 60px;animation:fadeUp .4s ease both;}
+.up-badge{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--ac);text-transform:uppercase;text-align:center;margin-bottom:12px;}
+.up-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,7vw,2.8rem);font-weight:800;line-height:1.1;text-align:center;margin-bottom:14px;background:linear-gradient(135deg,var(--tx),var(--acl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.up-sub{color:var(--mu);font-size:14px;line-height:1.7;text-align:center;margin-bottom:28px;}
+/* Saved glossary banner */
+.saved-banner{background:var(--card);border:1px solid var(--grn);border-radius:16px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.saved-info{flex:1;}
+.saved-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#86efac;margin-bottom:3px;}
+.saved-meta{font-size:12px;color:var(--mu);}
+.saved-actions{display:flex;gap:8px;}
+.btn-use{padding:8px 14px;border-radius:10px;border:none;background:var(--grn);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;}
+.btn-del{padding:8px 12px;border-radius:10px;border:1px solid var(--bdr);background:none;color:var(--mu);font-size:12px;cursor:pointer;}
+.dz{border:2px dashed var(--bdr);border-radius:20px;padding:44px 20px;text-align:center;cursor:pointer;background:var(--sur);transition:all .2s;position:relative;-webkit-user-select:none;user-select:none;}
+.dz.on{border-color:var(--ac);background:var(--acg);}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.dz-ic{font-size:44px;margin-bottom:12px;}
+.dz-ti{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:6px;}
+.dz-su{color:var(--mu);font-size:12px;}
+.errbox{margin-top:14px;padding:12px 16px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:13px;display:none;}
+.mbox{margin-top:22px;background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:18px 20px;}
+.mbox-ti{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin-bottom:12px;}
+.mopts{display:flex;flex-direction:column;gap:8px;}
+.mopt{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--bdr);background:var(--sur);cursor:pointer;transition:all .2s;}
+.mopt.sel{border-color:var(--ac);background:var(--acg);}
+.mdot{width:16px;height:16px;border-radius:50%;border:2px solid var(--mu);flex-shrink:0;transition:all .2s;}
+.mopt.sel .mdot{border-color:var(--ac);background:var(--ac);}
+.mtx{font-size:13px;color:var(--sf);}
+.mtx strong{color:var(--tx);font-weight:600;display:block;}
+.fbox{margin-top:14px;background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:18px 20px;}
+.fbox-ti{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin-bottom:10px;}
+.frow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:12px;}
+.frow:last-child{border:none;}
+.flb{color:var(--mu);}
+.fco{color:var(--acl);font-family:monospace;font-size:11px;}
+.pwrap{margin-bottom:22px;}
+.pmeta{display:flex;justify-content:space-between;margin-bottom:8px;}
+.plb{font-family:'Syne',sans-serif;font-weight:600;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--mu);}
+.ppc{font-size:11px;font-weight:600;color:var(--ac);}
+.ptrack{height:4px;border-radius:99px;background:var(--bdr);overflow:hidden;}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--acl));transition:width .5s cubic-bezier(.4,0,.2,1);}
+.sbadge{display:inline-flex;align-items:center;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:600;background:var(--acg);border:1px solid var(--ac);color:var(--acl);font-family:'Syne',sans-serif;margin-bottom:16px;float:right;}
+.qcard{background:var(--card);border:1px solid var(--bdr);border-radius:22px;padding:26px 22px;margin-bottom:16px;}
+.qcard.shake{animation:shake .4s ease;}
+.qtag{display:inline-block;padding:3px 10px;border-radius:99px;margin-bottom:12px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-family:'Syne',sans-serif;}
+.qtag.def{background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.3);color:var(--gold);}
+.qtag.en{background:var(--acg);border:1px solid var(--ac);color:var(--acl);}
+.qtag.es{background:var(--tealg);border:1px solid var(--teal);color:var(--teal);}
+.qtx{font-size:clamp(.95rem,3.5vw,1.15rem);line-height:1.65;color:var(--tx);margin-bottom:10px;}
+.qask{font-size:12px;color:var(--mu);font-style:italic;}
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{background:var(--sur);border:1.5px solid var(--bdr);border-radius:14px;padding:14px 18px;text-align:left;cursor:pointer;color:var(--sf);font-size:13px;line-height:1.5;width:100%;font-family:'DM Sans',sans-serif;transition:background .15s,border-color .15s;}
+.opt:active{opacity:.8;}
+.opt.correct{border-color:var(--grn)!important;background:rgba(34,197,94,0.1)!important;color:#86efac!important;animation:pop .3s ease;}
+.opt.wrong{border-color:var(--red)!important;background:rgba(239,68,68,0.1)!important;color:#fca5a5!important;}
+.opt[disabled]{cursor:default;}
+.olt{font-family:'Syne',sans-serif;font-weight:700;color:var(--mu);margin-right:10px;font-size:11px;}
+.nxt{margin-top:16px;width:100%;padding:15px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--ac),var(--acl));color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;display:none;}
+.nxt:active{opacity:.8;}
+.rhero{text-align:center;border-radius:26px;padding:40px 24px;margin-bottom:24px;background:linear-gradient(160deg,var(--card),rgba(108,99,255,0.05));border:1px solid var(--bdr);}
+.rem{font-size:56px;margin-bottom:12px;}
+.rsc{font-family:'Syne',sans-serif;font-size:clamp(2rem,8vw,3.5rem);font-weight:800;}
+.rsc.gold{background:linear-gradient(135deg,var(--gold),#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.rsc.pur{background:linear-gradient(135deg,var(--ac),var(--acl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.rmsg{color:var(--mu);margin-top:8px;font-size:14px;}
+.rti{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin-bottom:12px;}
+.rlist{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.ritem{background:var(--sur);border-radius:14px;padding:13px 16px;font-size:13px;line-height:1.5;}
+.ritem.ok{border:1px solid rgba(34,197,94,0.3);}
+.ritem.no{border:1px solid rgba(239,68,68,0.3);}
+.ritop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.rlb{font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.15em;margin-bottom:4px;}
+.rq{color:var(--sf);}
+.rans{color:#86efac;margin-top:5px;font-size:12px;}
+.acts{display:flex;gap:10px;}
+.btn-r{flex:1;padding:14px;border-radius:14px;border:1px solid var(--ac);background:var(--acg);color:var(--acl);font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;}
+.btn-n{flex:1;padding:14px;border-radius:14px;border:1px solid var(--bdr);background:var(--sur);color:var(--mu);font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;}
+.btn-r:active,.btn-n:active{opacity:.8;}
+/* install banner */
+.install-bar{background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:14px 18px;margin-top:20px;display:flex;align-items:center;gap:12px;}
+.install-txt{flex:1;font-size:13px;color:var(--sf);}
+.install-txt strong{color:var(--tx);display:block;margin-bottom:2px;font-family:'Syne',sans-serif;}
+.btn-install{padding:9px 16px;border-radius:10px;border:none;background:var(--ac);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="tb">
+    <div class="tb-ic">&#127891;</div>
+    <span class="tb-ti">Int&eacute;rprete Quiz</span>
+    <button class="tb-bk" id="btnBack" style="display:none" onclick="goBack()">&#8592; Glosario</button>
+  </div>
+  <div id="main"></div>
+</div>
+<script>
+var S = {
+  stage: 'upload', entries: [], hasEs: false, mode: 'all',
+  order: [], qIndex: 0, score: 0, answers: [],
+  currentQ: null, answered: false, total: 0
+};
+
+var TYPES = {
+  T1:{tag:'def',lbl:'Definici\u00f3n',   ask:'\u00bfCu\u00e1l es el t\u00e9rmino en ingl\u00e9s?',    show:'def',answer:'en'},
+  T2:{tag:'en', lbl:'T\u00e9rmino EN',   ask:'\u00bfCu\u00e1l es la definici\u00f3n correcta?', show:'en', answer:'def'},
+  T3:{tag:'def',lbl:'Definici\u00f3n',   ask:'\u00bfCu\u00e1l es el t\u00e9rmino en espa\u00f1ol?',   show:'def',answer:'es'},
+  T4:{tag:'en', lbl:'T\u00e9rmino EN',   ask:'\u00bfC\u00f3mo se dice en espa\u00f1ol?',        show:'en', answer:'es'},
+  T5:{tag:'es', lbl:'T\u00e9rmino ES',   ask:'\u00bfCu\u00e1l es el t\u00e9rmino en ingl\u00e9s?',   show:'es', answer:'en'}
+};
+
+// ── localStorage ────────────────────────────
+var STORAGE_KEY = 'interprete_glosario';
+
+function saveGlosario(entries, name) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: entries, name: name, date: new Date().toLocaleDateString('es') }));
+  } catch(e) {}
+}
+
+function loadGlosario() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function deleteGlosario() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+}
+
+// ── PWA install ─────────────────────────────
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function() { deferredPrompt = null; var bar = document.getElementById('installBar'); if (bar) bar.style.display = 'none'; });
+}
+
+// ── Helpers ────────────────────────────────
+function shuffle(a) {
+  var r = a.slice();
+  for (var i = r.length-1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t=r[i]; r[i]=r[j]; r[j]=t; }
+  return r;
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function val(e, f) { return e[f] || ''; }
+
+// ── Parser ─────────────────────────────────
+function parseGlossary(text) {
+  var lines = text.split('\n'), clean = [];
+  for (var i=0;i<lines.length;i++) { var l=lines[i].trim(); if(l) clean.push(l); }
+  var entries=[], tabC=0, comC=0;
+  for (var i=0;i<clean.length;i++) { if(clean[i].indexOf('\t')>=0) tabC++; if(clean[i].indexOf(',')>=0) comC++; }
+  var tabSep=tabC>clean.length*0.4, comSep=!tabSep&&comC>clean.length*0.4;
+  if (tabSep||comSep) {
+    var sep=tabSep?'\t':',';
+    for (var i=0;i<clean.length;i++) {
+      var p=clean[i].split(sep);
+      for(var j=0;j<p.length;j++) p[j]=p[j].trim().replace(/^"|"$/g,'');
+      if(p.length>=3&&p[0]&&p[1]&&p[2]) entries.push({en:p[0],es:p[1],def:p[2]});
+      else if(p.length===2&&p[0]&&p[1])  entries.push({en:p[0],es:'',  def:p[1]});
+    }
+    if(entries.length>3) return entries;
+  }
+  for(var i=0;i<clean.length;i++) {
+    var m=clean[i].match(/^(.+?)\s*[-:=]\s*(.+)$/);
+    if(m&&m[1].length<80&&m[2].length>2) entries.push({en:m[1].trim(),es:'',def:m[2].trim()});
+  }
+  if(entries.length<3&&clean.length>=4) {
+    entries=[];
+    for(var i=0;i+1<clean.length;i+=2) entries.push({en:clean[i],es:'',def:clean[i+1]});
+  }
+  return entries;
+}
+
+// ── Question ────────────────────────────────
+function pickType(hasEs, mode) {
+  var pool;
+  if(!hasEs||mode==='en') pool=['T1','T2'];
+  else if(mode==='es')    pool=['T3','T4','T5'];
+  else                    pool=['T1','T2','T3','T4','T5'];
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function buildQ(entries, idx, hasEs, mode) {
+  var correct=entries[idx];
+  var others=shuffle(entries.filter(function(_,i){return i!==idx;})).slice(0,3);
+  var pool=[correct].concat(others);
+  var tk=pickType(hasEs,mode), T=TYPES[tk];
+  return {correct:correct, options:shuffle(pool), typeKey:tk, tag:T.tag, lbl:T.lbl, ask:T.ask, showField:T.show, ansField:T.answer};
+}
+
+// ── Navigation ──────────────────────────────
+function goBack() { S.stage='upload'; render(); }
+
+function setMode(m) {
+  S.mode=m;
+  var els=document.querySelectorAll('.mopt');
+  for(var i=0;i<els.length;i++) {
+    var sel=els[i].getAttribute('data-mode')===m;
+    els[i].classList.toggle('sel',sel);
+    var dot=els[i].querySelector('.mdot');
+    dot.style.background=sel?'var(--ac)':'';
+    dot.style.borderColor=sel?'var(--ac)':'';
+  }
+}
+
+function useSaved() {
+  var saved=loadGlosario();
+  if(!saved) return;
+  S.entries=saved.entries;
+  S.hasEs=false;
+  for(var i=0;i<S.entries.length;i++){if(S.entries[i].es&&S.entries[i].es.trim()){S.hasEs=true;break;}}
+  startQuiz();
+}
+
+function deleteSaved() {
+  deleteGlosario();
+  render();
+}
+
+function startQuiz() {
+  S.order=shuffle(S.entries.map(function(_,i){return i;}));
+  S.total=Math.min(S.entries.length,20);
+  S.qIndex=0; S.score=0; S.answers=[]; S.answered=false;
+  S.currentQ=buildQ(S.entries,S.order[0],S.hasEs,S.mode);
+  S.stage='quiz';
+  render();
+}
+
+function chooseOption(idx) {
+  if(S.answered) return;
+  S.answered=true;
+  var q=S.currentQ, chosen=q.options[idx];
+  var isOk=val(chosen,q.ansField)===val(q.correct,q.ansField);
+  if(isOk) S.score++;
+  S.answers.push({lbl:q.lbl, question:val(q.correct,q.showField), correctAns:val(q.correct,q.ansField), ok:isOk});
+  var btns=document.querySelectorAll('.opt');
+  for(var i=0;i<btns.length;i++) {
+    btns[i].disabled=true;
+    if(val(q.options[i],q.ansField)===val(q.correct,q.ansField)) btns[i].classList.add('correct');
+    else if(i===idx) btns[i].classList.add('wrong');
+  }
+  if(!isOk){var c=document.getElementById('qcard');if(c){c.classList.add('shake');setTimeout(function(){c.classList.remove('shake');},400);}}
+  var n=document.getElementById('nxtBtn'); if(n) n.style.display='block';
+}
+
+function nextQ() {
+  var ni=S.qIndex+1;
+  if(ni>=S.total){S.stage='results';render();return;}
+  S.qIndex=ni; S.answered=false;
+  S.currentQ=buildQ(S.entries,S.order[ni],S.hasEs,S.mode);
+  render();
+}
+
+// ── Render ──────────────────────────────────
+function render() {
+  document.getElementById('btnBack').style.display=S.stage!=='upload'?'block':'none';
+  var m=document.getElementById('main');
+  if(S.stage==='upload')   m.innerHTML=renderUpload();
+  else if(S.stage==='quiz') m.innerHTML=renderQuiz();
+  else                      m.innerHTML=renderResults();
+}
+
+function renderUpload() {
+  var saved=loadGlosario();
+  var savedHtml='';
+  if(saved&&saved.entries&&saved.entries.length>0) {
+    savedHtml='<div class="saved-banner">' +
+      '<div class="saved-info">' +
+        '<div class="saved-title">&#10003; Glosario guardado</div>' +
+        '<div class="saved-meta">'+saved.entries.length+' t&eacute;rminos &middot; cargado el '+esc(saved.date||'')+'</div>' +
+      '</div>' +
+      '<div class="saved-actions">' +
+        '<button class="btn-use" onclick="useSaved()">Practicar</button>' +
+        '<button class="btn-del" onclick="deleteSaved()">&#128465;</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  var modes=[
+    {id:'all',ti:'Todo',de:'Ingl\u00e9s, espa\u00f1ol y definiciones'},
+    {id:'en', ti:'Solo ingl\u00e9s \u2194 definici\u00f3n',de:'Sin preguntas de espa\u00f1ol'},
+    {id:'es', ti:'Solo espa\u00f1ol',de:'Solo practica las traducciones'}
+  ];
+  var moHtml='';
+  for(var i=0;i<modes.length;i++){
+    var mo=modes[i], sel=S.mode===mo.id?'sel':'', dotBg=S.mode===mo.id?'background:var(--ac);border-color:var(--ac);':'';
+    moHtml+='<div class="mopt '+sel+'" data-mode="'+mo.id+'" onclick="setMode(\''+mo.id+'\')">' +
+      '<div class="mdot" style="'+dotBg+'"></div>' +
+      '<div class="mtx"><strong>'+mo.ti+'</strong>'+mo.de+'</div></div>';
+  }
+
+  var installHtml='<div class="install-bar" id="installBar" style="display:none">' +
+    '<div class="install-txt"><strong>&#128241; Instalar como app</strong>Accede sin abrir archivos</div>' +
+    '<button class="btn-install" onclick="installApp()">Instalar</button>' +
+  '</div>';
+
+  return '<div class="sc">' +
+    '<div class="up-badge">Practice Mode</div>' +
+    '<h1 class="up-title">Int&eacute;rprete<br>Quiz Studio</h1>' +
+    '<p class="up-sub">Practica vocabulario m&eacute;dico para tu examen de int&eacute;rprete.</p>' +
+    savedHtml +
+    '<div class="dz" id="dz" onclick="document.getElementById(\'fi\').click()" ' +
+      'ondragover="event.preventDefault();this.classList.add(\'on\')" ' +
+      'ondragleave="this.classList.remove(\'on\')" ondrop="handleDrop(event)">' +
+      '<div class="dz-ic">&#128196;</div>' +
+      '<div class="dz-ti">'+(saved?'Cargar nuevo glosario':'Toca para seleccionar tu glosario')+'</div>' +
+      '<div class="dz-su">Acepta .txt &middot; .csv &middot; .tsv</div>' +
+      '<input type="file" id="fi" accept=".txt,.csv,.tsv,.md" onchange="handleFile(this.files[0])">' +
+    '</div>' +
+    '<div class="errbox" id="errbox"></div>' +
+    '<div class="mbox"><div class="mbox-ti">Modo de pr&aacute;ctica</div><div class="mopts">'+moHtml+'</div></div>' +
+    '<div class="fbox"><div class="fbox-ti">Formato del archivo</div>' +
+      '<div class="frow"><span class="flb">3 columnas (recomendado)</span><code class="fco">EN[tab]ES[tab]def</code></div>' +
+      '<div class="frow"><span class="flb">2 columnas</span><code class="fco">t&eacute;rmino[tab]definici&oacute;n</code></div>' +
+      '<div class="frow"><span class="flb">Separado por gui&oacute;n</span><code class="fco">t&eacute;rmino - definici&oacute;n</code></div>' +
+    '</div>' +
+    installHtml +
+  '</div>';
+}
+
+function renderQuiz() {
+  var q=S.currentQ, pct=Math.round(((S.qIndex+1)/S.total)*100);
+  var optsHtml='';
+  for(var i=0;i<q.options.length;i++) {
+    optsHtml+='<button class="opt" onclick="chooseOption('+i+')">' +
+      '<span class="olt">'+String.fromCharCode(65+i)+'</span>'+esc(val(q.options[i],q.ansField))+'</button>';
+  }
+  return '<div class="sc">' +
+    '<div class="pwrap"><div class="pmeta">' +
+      '<span class="plb">Pregunta '+(S.qIndex+1)+' de '+S.total+'</span>' +
+      '<span class="ppc">'+pct+'%</span></div>' +
+      '<div class="ptrack"><div class="pfill" style="width:'+pct+'%"></div></div></div>' +
+    '<div style="text-align:right"><span class="sbadge">&#10003; '+S.score+' correctas</span></div>' +
+    '<div class="qcard" id="qcard">' +
+      '<div class="qtag '+q.tag+'">'+q.lbl+'</div>' +
+      '<p class="qtx">'+esc(val(q.correct,q.showField))+'</p>' +
+      '<p class="qask">'+q.ask+'</p>' +
+    '</div>' +
+    '<div class="opts">'+optsHtml+'</div>' +
+    '<button class="nxt" id="nxtBtn" onclick="nextQ()">' +
+      (S.qIndex+1>=S.total?'Ver resultados &#8594;':'Siguiente &#8594;') +
+    '</button></div>';
+}
+
+function renderResults() {
+  var score=S.score, total=S.total, pct=Math.round((score/total)*100);
+  var emoji=pct>=80?'&#127942;':pct>=60?'&#128218;':'&#128170;';
+  var msg=pct>=80?'&#161;Excelente dominio!':pct>=60?'Buen progreso':'Sigue practicando';
+  var cls=pct>=80?'gold':'pur';
+  var rev='';
+  for(var i=0;i<S.answers.length;i++){
+    var a=S.answers[i];
+    rev+='<div class="ritem '+(a.ok?'ok':'no')+'">' +
+      '<div class="ritop"><div style="flex:1">' +
+        '<div class="rlb">'+a.lbl+'</div>' +
+        '<div class="rq">'+esc(a.question)+'</div>' +
+        (a.ok?'':'<div class="rans">&#10003; '+esc(a.correctAns)+'</div>') +
+      '</div><span style="font-size:18px;flex-shrink:0">'+(a.ok?'&#9989;':'&#10060;')+'</span>' +
+      '</div></div>';
+  }
+  return '<div class="sc">' +
+    '<div class="rhero"><div class="rem">'+emoji+'</div>' +
+      '<div class="rsc '+cls+'">'+score+'/'+total+'</div>' +
+      '<p class="rmsg">'+msg+' &mdash; '+pct+'% de aciertos</p>' +
+    '</div>' +
+    '<div class="rti">Revisi&oacute;n de respuestas</div>' +
+    '<div class="rlist">'+rev+'</div>' +
+    '<div class="acts">' +
+      '<button class="btn-r" onclick="startQuiz()">&#128260; Reintentar</button>' +
+      '<button class="btn-n" onclick="goBack()">&#128194; Nuevo glosario</button>' +
+    '</div></div>';
+}
+
+// ── File ────────────────────────────────────
+function handleFile(f) {
+  if(!f) return;
+  var name=f.name;
+  var r=new FileReader();
+  r.onload=function(e){processText(e.target.result, name);};
+  r.readAsText(f,'utf-8');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  var dz=document.getElementById('dz'); if(dz) dz.classList.remove('on');
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+}
+function processText(text, name) {
+  var entries=parseGlossary(text);
+  var eb=document.getElementById('errbox');
+  if(entries.length<4){eb.style.display='block';eb.textContent='Se necesitan al menos 4 pares t\u00e9rmino-definici\u00f3n.';return;}
+  eb.style.display='none';
+  S.entries=entries;
+  S.hasEs=false;
+  for(var i=0;i<entries.length;i++){if(entries[i].es&&entries[i].es.trim()){S.hasEs=true;break;}}
+  saveGlosario(entries, name||'glosario');
+  startQuiz();
+}
+
+render();
+</script>
+</body>
+</html>

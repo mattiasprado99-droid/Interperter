@@ -1,0 +1,22 @@
+{
+  "name": "Intérprete Quiz",
+  "short_name": "IntérpreteQuiz",
+  "description": "Practica vocabulario médico para tu examen de intérprete",
+  "start_url": "./interprete-quiz.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#6c63ff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f393.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f393.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
